@@ -57,7 +57,8 @@
       if (!bag.length) refill();
       const pick = bag.pop();
       got++;
-      titleEl.textContent = gifts[pick];
+      // Dính chữ cuối với emoji bằng khoảng trắng không ngắt dòng, để emoji không rớt xuống một dòng riêng
+      titleEl.textContent = gifts[pick].replace(/ (\S+)$/, " $1");
       coupon.hidden = false;
       restart(coupon, "is-flip");
       updateCount();
