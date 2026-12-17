@@ -1,0 +1,121 @@
+/* ============================================================
+   Túi quà của ông già Noel: chạm để rút phiếu quà
+   ============================================================ */
+.santa-section { text-align: center; }
+.santa-stage {
+  position: relative;
+  width: min(340px, 78vw);
+  margin: 64px auto 0;
+}
+.santa {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.santa svg { width: 100%; height: auto; overflow: visible; }
+.santa__body { animation: santa-bob 3s ease-in-out infinite; }
+.santa__wave { transform-origin: 66px 162px; animation: santa-wave 1.3s ease-in-out infinite alternate; }
+.santa__sack { transform-origin: 177px 246px; }
+.santa:hover .santa__sack { filter: brightness(1.08); }
+.santa.is-hop .santa__body { animation: santa-hop .7s var(--ease-out); }
+.santa.is-hop .santa__sack { animation: sack-shake .6s ease; }
+@keyframes santa-bob { 50% { transform: translateY(-3px); } }
+@keyframes santa-wave { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+@keyframes santa-hop {
+  0%, 100% { transform: none; }
+  35% { transform: translateY(-16px); }
+  60% { transform: translateY(0) scale(1.03, .97); }
+}
+@keyframes sack-shake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  50% { transform: rotate(5deg); }
+  75% { transform: rotate(-3deg); }
+}
+
+/* Bong bóng lời nói */
+.santa__bubble {
+  position: absolute;
+  bottom: 88%;
+  left: 18%;
+  z-index: 2;
+  width: max-content;
+  max-width: min(250px, 70vw);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 500;
+  line-height: 1.45;
+  transform: translateX(-30%);
+  animation: bubble-float 3s ease-in-out infinite;
+}
+.santa__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 30%;
+  border: 8px solid transparent;
+  border-top-color: #fffaf0;
+}
+.santa__bubble.is-pop { animation: bubble-pop .45s var(--ease-spring), bubble-float 3s ease-in-out .45s infinite; }
+@keyframes bubble-float { 50% { translate: 0 -4px; } }
+@keyframes bubble-pop { from { scale: .6; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* Phiếu quà */
+.coupon {
+  position: relative;
+  max-width: 460px;
+  margin: 28px auto 0;
+  padding: 22px 34px 20px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .8), transparent 45%),
+    linear-gradient(135deg, #fff8ea, #f9e2bf);
+  color: var(--ink);
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .7);
+  -webkit-mask:
+    radial-gradient(circle 13px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 13px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 13px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+.coupon::before {
+  content: "";
+  position: absolute;
+  inset: 8px 20px;
+  border: 1.5px dashed rgba(165, 29, 49, .4);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.coupon__eyebrow {
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--red-deep);
+}
+.coupon__title {
+  margin: 8px 0 6px;
+  font: 700 clamp(1.45rem, 4.4vw, 1.9rem)/1.3 var(--font-script);
+  color: var(--red-deep);
+}
+.coupon__meta { margin: 0; font-size: .78rem; color: var(--ink-soft); }
+.coupon.is-flip { animation: coupon-flip .7s var(--ease-out); }
+@keyframes coupon-flip {
+  from { opacity: 0; transform: perspective(700px) rotateX(-75deg) translateY(-24px); }
+  to { opacity: 1; transform: none; }
+}
+.santa__count { margin: 14px 0 0; font-size: .82rem; letter-spacing: .14em; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .santa__body, .santa__wave, .santa__bubble { animation: none; }
+}

@@ -1,0 +1,262 @@
+/* ============================================================
+   Cây thông điều ước + đếm ngược + người tuyết + lời cuối
+   ============================================================ */
+
+/* ---------- Cây thông ---------- */
+.wish-tree {
+  --progress: 0;
+  position: relative;
+  width: min(440px, 88vw);
+  aspect-ratio: 400 / 520;
+  margin: 0 auto;
+}
+.wish-tree__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tree-star-btn { cursor: pointer; }
+.tree-star {
+  opacity: calc(.5 + var(--progress) * .5);
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 106, .5));
+  transition: opacity .8s ease;
+}
+.tree-star__rays {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 1.2s ease;
+  animation: rays-spin 20s linear infinite;
+}
+.wish-tree.is-complete .tree-star__rays { opacity: 1; }
+.wish-tree.is-complete .tree-star {
+  filter: drop-shadow(0 0 10px #ffd76a) drop-shadow(0 0 26px rgba(255, 215, 106, .85));
+  animation: star-pulse 2.2s ease-in-out infinite;
+}
+@keyframes star-pulse { 50% { transform: scale(1.12); } }
+.tree-lights circle { animation: tw 1.8s ease-in-out infinite alternate; }
+
+/* Quả châu */
+.ornament {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 8.4%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+.ornament::after { content: ""; position: absolute; inset: -35%; border-radius: 50%; } /* vùng chạm rộng hơn */
+.ornament__ball {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95) 0 7%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 55%, var(--c) 0 48%, var(--c2) 100%);
+  box-shadow: inset -3px -4px 8px rgba(0, 0, 0, .25), 0 4px 8px rgba(0, 0, 0, .35);
+  transform-origin: 50% -45%;
+  animation: orn-swing var(--sw, 3s) ease-in-out var(--sd, 0s) infinite alternate;
+  transition: box-shadow .5s ease, filter .3s ease;
+}
+.ornament__ball::before {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  width: 32%;
+  height: 20%;
+  margin-left: -16%;
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #b88a2e, #ffe09a, #b88a2e);
+}
+.ornament:hover .ornament__ball { filter: brightness(1.18); }
+.ornament.is-opened .ornament__ball {
+  box-shadow: inset -3px -4px 8px rgba(0, 0, 0, .2), 0 0 12px 3px var(--c), 0 0 30px 9px var(--glow);
+}
+.ornament.is-pop .ornament__ball { animation: orn-pop .6s var(--ease-spring); }
+@keyframes orn-swing { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes orn-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.4) rotate(12deg); }
+  100% { transform: scale(1); }
+}
+
+.wish-card {
+  display: grid;
+  place-items: center;
+  max-width: 560px;
+  min-height: 5.2em;
+  margin: 30px auto 0;
+  padding: 18px 26px;
+  border: 1px solid var(--glass-line);
+  border-radius: 18px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font: italic 400 clamp(1.08rem, 2.6vw, 1.28rem)/1.6 var(--font-serif);
+  text-align: center;
+  color: #fdf4e1;
+  transition: opacity .25s ease, transform .25s ease, border-color .8s, box-shadow .8s;
+}
+.wish-card.is-swapping { opacity: 0; transform: translateY(6px); }
+.wish-card.is-finale { border-color: rgba(244, 201, 93, .65); box-shadow: 0 0 44px -6px rgba(244, 201, 93, .5); }
+.wish-count { margin: 12px 0 0; font-size: .82rem; letter-spacing: .14em; text-align: center; color: var(--muted); }
+
+/* ---------- Lời cuối ---------- */
+.ending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: none;
+  padding: 190px 0 0;
+  overflow: hidden;
+  text-align: center;
+}
+.ending > *:not(.ending__ground):not(.mistletoe) { margin-left: 20px; margin-right: 20px; }
+
+/* Cây tầm gửi */
+.mistletoe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  width: 66px;
+  height: 124px;
+  margin-left: -33px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  animation: mistletoe-sway 4s ease-in-out infinite alternate;
+}
+.mistletoe svg { width: 100%; height: 100%; overflow: visible; }
+.mistletoe:hover { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .35)); }
+.mistletoe.is-kissed { animation: mistletoe-shake .8s ease; }
+@keyframes mistletoe-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes mistletoe-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  45% { transform: rotate(10deg); }
+  70% { transform: rotate(-5deg); }
+}
+
+.ending__title {
+  margin: 0;
+  font: 700 clamp(2.6rem, 8vw, 4.6rem)/1.15 var(--font-script);
+  color: #fff4dc;
+  text-shadow: 0 0 30px rgba(244, 201, 93, .35);
+}
+.ending__title em {
+  display: block;
+  margin-top: 10px;
+  font: italic 400 clamp(.95rem, 2.4vw, 1.2rem)/1.4 var(--font-serif);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  opacity: .85;
+}
+
+/* Đếm ngược */
+.countdown { margin-top: 40px; }
+.countdown__label { margin: 0 0 14px; font-size: .98rem; color: var(--muted); }
+.countdown__label.is-big {
+  font: 700 clamp(1.8rem, 5vw, 2.4rem)/1.3 var(--font-script);
+  color: var(--gold-soft);
+}
+.countdown__grid { display: flex; justify-content: center; gap: clamp(8px, 2vw, 14px); }
+.countdown__grid[hidden] { display: none; }
+.countdown__cell {
+  min-width: clamp(66px, 17vw, 88px);
+  padding: 14px 8px 10px;
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .03));
+  box-shadow: inset 0 3px 0 rgba(216, 54, 74, .85);
+}
+.countdown__cell b {
+  display: block;
+  font: 600 clamp(1.7rem, 5vw, 2.4rem)/1.1 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+.countdown__cell b.tick { animation: tick .45s var(--ease-out); }
+.countdown__cell span { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+@keyframes tick { from { opacity: .3; transform: translateY(-6px); } }
+
+/* Người tuyết */
+.snowman-wrap { position: relative; margin-top: 100px; }
+.snowman {
+  display: block;
+  width: clamp(130px, 30vw, 170px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+.snowman svg { width: 100%; height: auto; overflow: visible; }
+.snowman.is-hop { animation: snowman-hop .8s var(--ease-out); }
+.snowman__arm--right { transform-origin: 108px 104px; animation: wave 2.8s ease-in-out infinite; }
+@keyframes snowman-hop {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-24px) scale(1.02, .98); }
+  55% { transform: translateY(0) scale(1.06, .92); }
+  75% { transform: translateY(-6px); }
+}
+@keyframes wave {
+  0%, 55%, 100% { transform: rotate(0); }
+  65% { transform: rotate(-18deg); }
+  75% { transform: rotate(6deg); }
+  85% { transform: rotate(-14deg); }
+}
+.snowman__bubble {
+  position: absolute;
+  bottom: calc(100% + 26px); /* chừa chỗ cho người tuyết nhún lên mà không bị che mũ */
+  left: 50%;
+  width: max-content;
+  max-width: min(260px, 80vw);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 400;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(.9);
+  pointer-events: none;
+  transition: opacity .35s var(--ease-spring), transform .35s var(--ease-spring);
+}
+.snowman__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: #fffaf0;
+}
+.snowman__bubble.is-shown { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+#send-hug { margin-top: 30px; }
+.ending__from { margin: 20px 0 0; font: 700 1.4rem/1.4 var(--font-script); color: var(--gold-soft); }
+.ending__ground {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: clamp(130px, 18vw, 200px);
+  margin-top: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ornament__ball, .mistletoe, .snowman__arm--right, .tree-star__rays { animation: none; }
+}
