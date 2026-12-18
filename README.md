@@ -34,6 +34,8 @@ Lưu ý: giữ nguyên dấu ngoặc kép `"..."` và dấu phẩy cuối mỗi 
 3. Mở lại `index.html` để xem.
 
 - Ảnh chụp từ iPhone dạng `.HEIC` trình duyệt không mở được: hãy đổi sang JPG trước.
+- Bài nhạc có đoạn im lặng ở đầu/cuối: sửa mục `music.cut` trong `js/config.js` (tính bằng giây).
+  Bài hiện tại đang phát từ giây 6, tới giây 227 thì quay lại. Đổi sang bài khác thì thêm một dòng cho bài đó, không thì bài được phát nguyên vẹn.
 - Muốn ghi chú thích cho ảnh, sửa mục `photos` trong `js/config.js`, ví dụ:
   `photos: [ { file: "ten-anh.jpg", caption: "Lần đầu đi chơi Noel" } ]`
 

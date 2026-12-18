@@ -1,6 +1,7 @@
 /**
  * Nhạc nền.
  *  - Ưu tiên file trong cấu hình (music.src); để trống thì lấy các bài trong thư mục nhạc (danh sách tự quét).
+ *  - Bỏ đoạn im lặng đầu/cuối bài theo music.cut; tải trước bài đầu để bấm "Mở quà" là có tiếng ngay.
  *  - Không có file / không phát được → tự chơi "Silent Night" (Franz Gruber, 1818 — phạm vi công cộng)
  *    bằng tiếng hộp nhạc tạo từ Web Audio, không cần file nào.
  *  - Tạm dừng khi chuyển sang tab/ứng dụng khác, quay lại thì phát tiếp.
@@ -46,7 +47,7 @@
 
   // ---------- Trạng thái ----------
   const audio = document.getElementById("bg-audio");
-  let tracks = [], trackIndex = 0, volume = 0.8;
+  let tracks = [], cuts = [], trackIndex = 0, volume = 0.8;
   let mode = "none";          // "file" | "synth"
   let playing = false, resumeOnShow = false;
   let ctx = null, master = null, schedTimer = 0, evIndex = 0, loopStart = 0, stopToken = 0;
@@ -58,20 +59,57 @@
     const folder = (cfg && cfg.musicFolder) || "";
     let list = c.src ? (Array.isArray(c.src) ? c.src : [c.src]) : [];
     if (!list.length) list = window.AUTO_MUSIC_FILES || [];
-    tracks = list.filter(Boolean).map((f) => U.toSiteUrl(U.joinPath(folder, f)));
+    const files = list.filter(Boolean);
+    tracks = files.map((f) => U.toSiteUrl(U.joinPath(folder, f)));
+    // Đoạn cần phát của từng bài (bỏ khoảng im lặng đầu/cuối nếu có cấu hình)
+    const cutCfg = c.cut || {};
+    cuts = files.map((f) => {
+      const k = cutCfg[f] || cutCfg[String(f).split("/").pop()] || {};
+      const start = Math.max(0, Number(k.start) || 0);
+      const end = Number(k.end) > start ? Number(k.end) : 0;
+      return { start, end };
+    });
     if (!audio) return;
-    audio.loop = tracks.length === 1;
-    audio.addEventListener("ended", () => {
-      if (tracks.length < 2) return;
-      trackIndex = (trackIndex + 1) % tracks.length;
-      audio.src = tracks[trackIndex];
-      audio.play().catch(() => {});
+    // Một bài, không cắt gì → để trình duyệt tự lặp; còn lại tự xử lý chuyển/lặp bài
+    audio.loop = tracks.length === 1 && !cuts[0].start && !cuts[0].end;
+    audio.addEventListener("ended", nextTrack);
+    audio.addEventListener("timeupdate", () => {
+      const cut = cuts[trackIndex];
+      if (cut && cut.end && audio.currentTime >= cut.end) nextTrack();
+    });
+    audio.addEventListener("loadedmetadata", () => {
+      // Dự phòng cho trình duyệt không hiểu "#t=" trong đường dẫn: tự nhảy tới chỗ bắt đầu có tiếng
+      const cut = cuts[trackIndex];
+      if (cut && cut.start && audio.currentTime < cut.start - 0.25) {
+        try { audio.currentTime = cut.start; } catch (e) { /* bỏ qua */ }
+      }
     });
     audio.addEventListener("error", () => {
       // File hỏng / không tìm thấy giữa chừng → chuyển sang hộp nhạc
       if (playing && mode === "file") { playing = false; mode = "synth"; startSynth(); }
     });
     document.addEventListener("visibilitychange", onVisibility);
+    // Tải trước bài đầu ngay lúc còn ở màn hình hộp quà, để bấm "Mở quà" là có tiếng liền
+    if (tracks.length) {
+      audio.preload = "auto";
+      loadTrack(0);
+    }
+  }
+
+  function loadTrack(i) {
+    trackIndex = i;
+    const cut = cuts[i];
+    audio.src = cut && cut.start ? tracks[i] + "#t=" + cut.start : tracks[i];
+  }
+
+  // Hết bài (hoặc tới giây "end"): sang bài kế, hoặc quay lại chỗ bắt đầu có tiếng nếu chỉ có một bài
+  function nextTrack() {
+    if (tracks.length > 1) {
+      loadTrack((trackIndex + 1) % tracks.length);
+    } else {
+      try { audio.currentTime = (cuts[0] && cuts[0].start) || 0; } catch (e) { /* bỏ qua */ }
+    }
+    if (playing && mode === "file") audio.play().catch(() => {});
   }
 
   // ---------- Hộp nhạc tổng hợp ----------
@@ -201,13 +239,13 @@
   }
 
   function startFile() {
-    if (!audio.getAttribute("src")) audio.src = tracks[trackIndex];
+    if (!audio.getAttribute("src")) loadTrack(trackIndex);
     try { audio.volume = 0; } catch (e) { /* bỏ qua */ }
     const p = audio.play(); // phải gọi ngay trong cú chạm của người dùng
     return Promise.resolve(p).then(() => {
       mode = "file";
       playing = true;
-      fadeAudio(volume, 1800);
+      fadeAudio(volume, 600); // vào nhạc nhanh, chỉ làm mềm tiếng đầu một chút
       if (ctx && !schedTimer) ctx.suspend().catch(() => {}); // không cần hộp nhạc nữa
       return true;
     }).catch((err) => {

@@ -89,6 +89,11 @@ window.XMAS_CONFIG = {
   musicFolder: "Ảnh và video/Video",
   music: {
     src: "",        // hoặc ghi tên file, vd: "bai-hat.mp3" — nhiều bài: ["a.mp3", "b.mp3"]
-    volume: 0.8     // âm lượng 0 → 1
+    volume: 0.8,    // âm lượng 0 → 1
+    // Bỏ đoạn im lặng ở đầu và cuối bài (tính bằng giây): phát từ giây "start",
+    // tới giây "end" thì quay lại "start". Bài nào không ghi ở đây thì phát nguyên bài.
+    cut: {
+      "MIN-x-VINCOM-HOA-NHIP-GIANG-SINH-OFFICIAL-MUSIC-VIDEO.mp3": { start: 6, end: 227 }
+    }
   }
 };
